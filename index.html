@@ -1,0 +1,977 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análise e Interpretação de Solo – Estado do Pará</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            agro: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f4f6f4;
+      color: #1f2937;
+    }
+
+    /* Custom subtle scrollbar for tables on mobile */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    /* Smooth accordion transition */
+    .micro-content {
+      transition: all 0.25s ease-in-out;
+    }
+
+    /* Print optimization for professional PDF reports */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 11px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+      input, select {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Main App Wrapper -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-br from-agro-900 via-agro-800 to-agro-700 text-white rounded-2xl shadow-lg p-6 sm:p-8 mb-6 print-shadow-none">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm text-agro-100 text-xs font-semibold px-3 py-1 rounded-full">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18c-4 3-7 7-7 11a7 7 0 0014 0c0-4-3-8-7-11z" />
+            </svg>
+            Referencial Técnico • Pará
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Análise e Interpretação de Solo – Estado do Pará
+          </h1>
+          <p class="text-agro-100 text-sm sm:text-base max-w-2xl">
+            Baseado nas tabelas de interpretação de <strong>"Recomendações de Adubação e Calagem para o Estado do Pará"</strong> — Cravo, Viégas &amp; Brasil (Embrapa Amazônia Oriental).
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-2.5 no-print">
+          <button
+            type="button"
+            onclick="loadSampleData()"
+            class="inline-flex items-center gap-2 bg-white text-agro-900 hover:bg-agro-50 font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Carregar Exemplo (Solo do Pará)
+          </button>
+          <button
+            type="button"
+            onclick="clearAllData()"
+            class="inline-flex items-center gap-2 bg-agro-950/40 hover:bg-agro-950/60 text-white border border-white/20 font-medium text-sm px-4 py-2.5 rounded-xl transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Limpar Tabela
+          </button>
+          <button
+            type="button"
+            onclick="window.print()"
+            class="inline-flex items-center gap-2 bg-agro-600 hover:bg-agro-500 text-white border border-white/20 font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Imprimir / Salvar PDF
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-agro-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-agro-700 flex items-center gap-2">
+      <svg class="w-4 h-4 text-agro-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastMessage">Análise atualizada!</span>
+    </div>
+
+    <!-- Sample Identification Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6 mb-6 print-shadow-none print-break-inside-avoid">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-agro-600"></span>
+          Identificação da Amostra (opcional)
+        </h2>
+        <span class="text-xs text-gray-500 font-medium" id="textureBadge">Textura Média (15–35% argila)</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div>
+          <label for="metaProdutor" class="block text-xs font-semibold text-gray-600 mb-1.5">Produtor</label>
+          <input
+            type="text"
+            id="metaProdutor"
+            placeholder="Ex: João da Silva"
+            class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none transition"
+          />
+        </div>
+        <div>
+          <label for="metaPropriedade" class="block text-xs font-semibold text-gray-600 mb-1.5">Propriedade / Município</label>
+          <input
+            type="text"
+            id="metaPropriedade"
+            placeholder="Ex: Sítio Boa Vista – Tomé-Açu/PA"
+            class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none transition"
+          />
+        </div>
+        <div>
+          <label for="metaProfundidade" class="block text-xs font-semibold text-gray-600 mb-1.5">Profundidade</label>
+          <select
+            id="metaProfundidade"
+            class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm bg-white focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none transition"
+          >
+            <option value="0–20 cm" selected>0–20 cm (Camada arável)</option>
+            <option value="20–40 cm">20–40 cm (Subsuperficial)</option>
+            <option value="0–10 cm">0–10 cm</option>
+            <option value="0–40 cm">0–40 cm</option>
+          </select>
+        </div>
+        <div>
+          <label for="metaArgila" class="block text-xs font-semibold text-gray-600 mb-1.5">
+            Argila (%) <span class="text-agro-700 font-normal">(ajusta P)</span>
+          </label>
+          <input
+            type="number"
+            id="metaArgila"
+            min="0"
+            max="100"
+            step="1"
+            value="28"
+            oninput="interpretAll()"
+            placeholder="Ex: 28"
+            class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none transition"
+          />
+        </div>
+        <div>
+          <label for="metaData" class="block text-xs font-semibold text-gray-600 mb-1.5">Data da Análise</label>
+          <input
+            type="date"
+            id="metaData"
+            class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none transition"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Grid: Table + Side Diagnosis -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Soil Analysis Table -->
+      <section class="xl:col-span-8 bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden print-shadow-none">
+        <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-gray-900">Tabela de Análise Química do Solo</h2>
+            <p class="text-xs text-gray-500 mt-0.5">Preencha os resultados do laudo para obter a interpretação automática em tempo real.</p>
+          </div>
+          <button
+            type="button"
+            onclick="interpretAll(true)"
+            class="no-print inline-flex items-center justify-center gap-2 bg-agro-700 hover:bg-agro-800 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Interpretar Análise
+          </button>
+        </div>
+
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse min-w-[620px]">
+            <thead>
+              <tr class="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider border-b border-gray-200">
+                <th class="py-3.5 px-4 font-semibold">Parâmetro / Nutriente</th>
+                <th class="py-3.5 px-3 font-semibold text-center w-28">Unidade</th>
+                <th class="py-3.5 px-3 font-semibold text-center w-36">Valor Medido</th>
+                <th class="py-3.5 px-4 font-semibold text-center w-48">Nível / Interpretação</th>
+                <th class="py-3.5 px-4 font-semibold text-xs hidden md:table-cell">Faixa Ideal / Ref.</th>
+              </tr>
+            </thead>
+            <tbody id="analysisBody" class="divide-y divide-gray-100 text-sm">
+              <!-- pH H2O -->
+              <tr class="hover:bg-agro-50/40 transition">
+                <td class="py-3 px-4 font-medium text-gray-900">pH em H₂O</td>
+                <td class="py-3 px-3 text-center text-gray-500">—</td>
+                <td class="py-3 px-3 text-center">
+                  <input type="number" step="0.1" id="val_ph_h2o" oninput="interpretAll()" placeholder="0.0" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                </td>
+                <td class="py-3 px-4 text-center" id="res_ph_h2o"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">5,5 – 6,0 (Bom)</td>
+              </tr>
+
+              <!-- pH CaCl2 -->
+              <tr class="hover:bg-agro-50/40 transition">
+                <td class="py-3 px-4 font-medium text-gray-900">pH em CaCl₂ <span class="text-xs font-normal text-gray-400">(opcional)</span></td>
+                <td class="py-3 px-3 text-center text-gray-500">—</td>
+                <td class="py-3 px-3 text-center">
+                  <input type="number" step="0.1" id="val_ph_cacl2" oninput="interpretAll()" placeholder="0.0" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                </td>
+                <td class="py-3 px-4 text-center" id="res_ph_cacl2"><span class="text-xs text-gray-400">Referência</span></td>
+                <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">5,0 – 5,5 (Adequado)</td>
+              </tr>
+
+              <!-- Matéria Orgânica -->
+              <tr class="hover:bg-agro-50/40 transition">
+                <td class="py-3 px-4 font-medium text-gray-900">Matéria Orgânica (M.O.)</td>
+                <td class="py-3 px-3 text-center">
+                  <select id="unit_mo" onchange="interpretAll()" class="rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 focus:border-agro-600 outline-none">
+                    <option value="g/kg" selected>g/kg</option>
+                    <option value="%">%</option>
+                  </select>
+                </td>
+                <td class="py-3 px-3 text-center">
+                  <input type="number" step="0.1" id="val_mo" oninput="interpretAll()" placeholder="0.0" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                </td>
+                <td class="py-3 px-4 text-center" id="res_mo"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell" id="ref_mo">15 – 30 g/kg (Médio)</td>
+              </tr>
+
+              <!-- Fósforo -->
+              <tr class="hover:bg-agro-50/40 transition">
+                <td class="py-3 px-4 font-medium text-gray-900">
+                  Fósforo (P)
+                  <span class="block text-[11px] font-normal text-gray-500">Extrator Mehlich-1 • varia c/ argila</span>
+                </td>
+                <td class="py-3 px-3 text-center text-gray-500 text-xs">mg/dm³</td>
+                <td class="py-3 px-3 text-center">
+                  <input type="number" step="0.1" id="val_p" oninput="interpretAll()" placeholder="0.0" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                </td>
+                <td class="py-3 px-4 text-center" id="res_p"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell" id="ref_p">11 – 20 mg/dm³ (Médio)</td>
+              </tr>
+
+              <!-- Potássio -->
+              <tr class="hover:bg-agro-50/40 transition">
+                <td class="py-3 px-4 font-medium text-gray-900">Potássio (K)</td>
+                <td class="py-3 px-3 text-center text-gray-500 text-xs">mg/dm³</td>
+                <td class="py-3 px-3 text-center">
+                  <input type="number" step="0.1" id="val_k" oninput="interpretAll()" placeholder="0.0" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                </td>
+                <td class="py-3 px-4 text-center" id="res_k"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">40 – 60 mg/dm³ (Médio)</td>
+              </tr>
+
+              <!-- Cálcio -->
+              <tr class="hover:bg-agro-50/40 transition">
+                <td class="py-3 px-4 font-medium text-gray-900">Cálcio (Ca)</td>
+                <td class="py-3 px-3 text-center text-gray-500 text-xs">cmol<sub>c</sub>/dm³</td>
+                <td class="py-3 px-3 text-center">
+                  <input type="number" step="0.01" id="val_ca" oninput="interpretAll()" placeholder="0.00" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                </td>
+                <td class="py-3 px-4 text-center" id="res_ca"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">1,5 – 3,0 (Médio)</td>
+              </tr>
+
+              <!-- Magnésio -->
+              <tr class="hover:bg-agro-50/40 transition">
+                <td class="py-3 px-4 font-medium text-gray-900">Magnésio (Mg)</td>
+                <td class="py-3 px-3 text-center text-gray-500 text-xs">cmol<sub>c</sub>/dm³</td>
+                <td class="py-3 px-3 text-center">
+                  <input type="number" step="0.01" id="val_mg" oninput="interpretAll()" placeholder="0.00" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                </td>
+                <td class="py-3 px-4 text-center" id="res_mg"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">0,5 – 1,0 (Médio)</td>
+              </tr>
+
+              <!-- Alumínio -->
+              <tr class="hover:bg-agro-50/40 transition">
+                <td class="py-3 px-4 font-medium text-gray-900">Alumínio (Al³⁺)</td>
+                <td class="py-3 px-3 text-center text-gray-500 text-xs">cmol<sub>c</sub>/dm³</td>
+                <td class="py-3 px-3 text-center">
+                  <input type="number" step="0.01" id="val_al" oninput="interpretAll()" placeholder="0.00" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                </td>
+                <td class="py-3 px-4 text-center" id="res_al"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">≤ 0,3 (Baixo/Ideal)</td>
+              </tr>
+
+              <!-- H + Al -->
+              <tr class="hover:bg-agro-50/40 transition">
+                <td class="py-3 px-4 font-medium text-gray-900">Acidez Potencial (H + Al)</td>
+                <td class="py-3 px-3 text-center text-gray-500 text-xs">cmol<sub>c</sub>/dm³</td>
+                <td class="py-3 px-3 text-center">
+                  <input type="number" step="0.01" id="val_hal" oninput="interpretAll()" placeholder="0.00" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                </td>
+                <td class="py-3 px-4 text-center" id="res_hal"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">2,5 – 5,0 (Médio)</td>
+              </tr>
+
+              <!-- Enxofre -->
+              <tr class="hover:bg-agro-50/40 transition">
+                <td class="py-3 px-4 font-medium text-gray-900">Enxofre (S)</td>
+                <td class="py-3 px-3 text-center text-gray-500 text-xs">mg/dm³</td>
+                <td class="py-3 px-3 text-center">
+                  <input type="number" step="0.1" id="val_s" oninput="interpretAll()" placeholder="0.0" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                </td>
+                <td class="py-3 px-4 text-center" id="res_s"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">5 – 10 mg/dm³ (Médio)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Collapsible Micronutrients Section -->
+        <div class="border-t border-gray-200">
+          <button
+            type="button"
+            onclick="toggleMicros()"
+            class="w-full px-5 py-3.5 bg-gray-50 hover:bg-gray-100 flex items-center justify-between text-sm font-semibold text-gray-800 transition cursor-pointer"
+          >
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-agro-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+              </svg>
+              Micronutrientes (mg/dm³) — Opcional
+            </span>
+            <svg id="microChevron" class="w-4 h-4 text-gray-500 transform transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div id="microContainer" class="hidden micro-content overflow-x-auto table-scroll">
+            <table class="w-full text-left border-collapse min-w-[620px]">
+              <tbody class="divide-y divide-gray-100 text-sm">
+                <tr class="hover:bg-agro-50/40 transition">
+                  <td class="py-3 px-4 font-medium text-gray-900">Boro (B)</td>
+                  <td class="py-3 px-3 text-center text-gray-500 text-xs w-28">mg/dm³</td>
+                  <td class="py-3 px-3 text-center w-36">
+                    <input type="number" step="0.01" id="val_b" oninput="interpretAll()" placeholder="0.00" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                  </td>
+                  <td class="py-3 px-4 text-center w-48" id="res_b"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                  <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">0,21 – 0,60 (Médio)</td>
+                </tr>
+                <tr class="hover:bg-agro-50/40 transition">
+                  <td class="py-3 px-4 font-medium text-gray-900">Cobre (Cu)</td>
+                  <td class="py-3 px-3 text-center text-gray-500 text-xs">mg/dm³</td>
+                  <td class="py-3 px-3 text-center">
+                    <input type="number" step="0.01" id="val_cu" oninput="interpretAll()" placeholder="0.00" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                  </td>
+                  <td class="py-3 px-4 text-center" id="res_cu"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                  <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">0,3 – 0,8 (Médio)</td>
+                </tr>
+                <tr class="hover:bg-agro-50/40 transition">
+                  <td class="py-3 px-4 font-medium text-gray-900">Ferro (Fe)</td>
+                  <td class="py-3 px-3 text-center text-gray-500 text-xs">mg/dm³</td>
+                  <td class="py-3 px-3 text-center">
+                    <input type="number" step="0.1" id="val_fe" oninput="interpretAll()" placeholder="0.0" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                  </td>
+                  <td class="py-3 px-4 text-center" id="res_fe"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                  <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">13 – 30 (Médio)</td>
+                </tr>
+                <tr class="hover:bg-agro-50/40 transition">
+                  <td class="py-3 px-4 font-medium text-gray-900">Manganês (Mn)</td>
+                  <td class="py-3 px-3 text-center text-gray-500 text-xs">mg/dm³</td>
+                  <td class="py-3 px-3 text-center">
+                    <input type="number" step="0.1" id="val_mn" oninput="interpretAll()" placeholder="0.0" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                  </td>
+                  <td class="py-3 px-4 text-center" id="res_mn"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                  <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">1,3 – 5,0 (Médio)</td>
+                </tr>
+                <tr class="hover:bg-agro-50/40 transition">
+                  <td class="py-3 px-4 font-medium text-gray-900">Zinco (Zn)</td>
+                  <td class="py-3 px-3 text-center text-gray-500 text-xs">mg/dm³</td>
+                  <td class="py-3 px-3 text-center">
+                    <input type="number" step="0.01" id="val_zn" oninput="interpretAll()" placeholder="0.00" class="w-28 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-agro-600 focus:ring-2 focus:ring-agro-100 outline-none" />
+                  </td>
+                  <td class="py-3 px-4 text-center" id="res_zn"><span class="text-xs text-gray-400">Aguardando...</span></td>
+                  <td class="py-3 px-4 text-xs text-gray-500 hidden md:table-cell">0,6 – 1,2 (Médio)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Derived Indices, Diagnosis & Liming Calculator -->
+      <aside class="xl:col-span-4 space-y-6">
+
+        <!-- Quick Visual Summary -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6 print-shadow-none print-break-inside-avoid">
+          <h3 class="text-base font-bold text-gray-900 mb-3">Resumo Visual da Fertilidade</h3>
+
+          <!-- Stacked Progress Bar -->
+          <div class="w-full h-3.5 bg-gray-100 rounded-full overflow-hidden flex mb-3">
+            <div id="barLow" class="bg-red-500 h-full transition-all duration-300" style="width: 0%"></div>
+            <div id="barMed" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
+            <div id="barHigh" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-red-50 border border-red-100 rounded-xl p-2.5">
+              <div id="countLow" class="text-xl font-extrabold text-red-700">0</div>
+              <div class="text-[11px] font-medium text-red-600">Baixo / M. Baixo</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-100 rounded-xl p-2.5">
+              <div id="countMed" class="text-xl font-extrabold text-amber-700">0</div>
+              <div class="text-[11px] font-medium text-amber-600">Médio</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-2.5">
+              <div id="countHigh" class="text-xl font-extrabold text-emerald-700">0</div>
+              <div class="text-[11px] font-medium text-emerald-600">Alto / Ideal</div>
+            </div>
+          </div>
+
+          <!-- Dynamic Alert Box -->
+          <div id="alertBox" class="mt-4 hidden rounded-xl p-3.5 text-xs leading-relaxed border"></div>
+        </div>
+
+        <!-- Derived Indices Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 sm:p-6 print-shadow-none print-break-inside-avoid">
+          <h3 class="text-base font-bold text-gray-900 mb-3">Índices Derivados do Solo</h3>
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+              <div class="text-[11px] font-semibold text-gray-500">SB (Soma de Bases)</div>
+              <div id="idx_sb" class="text-lg font-bold text-gray-900 mt-0.5">—</div>
+              <div class="text-[10px] text-gray-400">cmol<sub>c</sub>/dm³</div>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+              <div class="text-[11px] font-semibold text-gray-500">CTC Efetiva (t)</div>
+              <div id="idx_t" class="text-lg font-bold text-gray-900 mt-0.5">—</div>
+              <div class="text-[10px] text-gray-400">cmol<sub>c</sub>/dm³</div>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+              <div class="text-[11px] font-semibold text-gray-500">CTC a pH 7,0 (T)</div>
+              <div id="idx_T" class="text-lg font-bold text-gray-900 mt-0.5">—</div>
+              <div class="text-[10px] text-gray-400">cmol<sub>c</sub>/dm³</div>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+              <div class="text-[11px] font-semibold text-gray-500">Sat. por Bases (V%)</div>
+              <div id="idx_v" class="text-lg font-bold text-agro-800 mt-0.5">—</div>
+              <div id="badge_v" class="mt-1"></div>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 col-span-2 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-semibold text-gray-500">Sat. por Alumínio (m%)</div>
+                <div id="idx_m" class="text-lg font-bold text-gray-900 mt-0.5">—</div>
+              </div>
+              <div id="badge_m"></div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-gray-100">
+            <div class="text-xs font-semibold text-gray-600 mb-2">Relações entre Cátions</div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="bg-gray-50 rounded-lg py-2 px-1 border border-gray-100">
+                <span class="text-gray-500 block text-[10px]">Ca / Mg</span>
+                <strong id="rel_camg" class="text-gray-900">—</strong>
+              </div>
+              <div class="bg-gray-50 rounded-lg py-2 px-1 border border-gray-100">
+                <span class="text-gray-500 block text-[10px]">Ca / K</span>
+                <strong id="rel_cak" class="text-gray-900">—</strong>
+              </div>
+              <div class="bg-gray-50 rounded-lg py-2 px-1 border border-gray-100">
+                <span class="text-gray-500 block text-[10px]">Mg / K</span>
+                <strong id="rel_mgk" class="text-gray-900">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Liming Calculator Card -->
+        <div class="bg-agro-900 text-white rounded-2xl shadow-md p-5 sm:p-6 print-shadow-none print-break-inside-avoid">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-base font-bold">Estimativa de Calagem (NC)</h3>
+            <span class="text-[10px] bg-white/15 px-2 py-0.5 rounded-full font-medium">Saturação por Bases</span>
+          </div>
+          <p class="text-xs text-agro-100 mb-4">
+            Fórmula: <code class="bg-black/20 px-1.5 py-0.5 rounded">NC = (V2 - V1) × T / PRNT</code>
+          </p>
+
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div>
+              <label for="calc_v2" class="block text-xs font-medium text-agro-100 mb-1">V2 desejado (%)</label>
+              <input
+                type="number"
+                id="calc_v2"
+                value="60"
+                min="30"
+                max="90"
+                oninput="interpretAll()"
+                class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm text-white placeholder-white/50 focus:border-agro-400 outline-none"
+              />
+            </div>
+            <div>
+              <label for="calc_prnt" class="block text-xs font-medium text-agro-100 mb-1">PRNT do calcário (%)</label>
+              <input
+                type="number"
+                id="calc_prnt"
+                value="85"
+                min="40"
+                max="120"
+                oninput="interpretAll()"
+                class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm text-white placeholder-white/50 focus:border-agro-400 outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="bg-white/10 rounded-xl p-4 text-center border border-white/15">
+            <div class="text-xs text-agro-100 font-medium">Necessidade Estimada de Calcário</div>
+            <div id="calc_nc_result" class="text-2xl sm:text-3xl font-extrabold mt-1">—</div>
+            <div id="calc_nc_note" class="text-[11px] text-agro-200 mt-1">Preencha Ca, Mg, K e H+Al para calcular.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Footer Technical Note -->
+    <footer class="mt-8 bg-white border border-gray-200 rounded-2xl p-5 text-xs text-gray-600 leading-relaxed print-shadow-none">
+      <p class="font-semibold text-gray-800 mb-1">Nota Técnica</p>
+      <p>
+        As faixas de interpretação apresentadas nesta ferramenta seguem os referenciais gerais do estado do Pará descritos em
+        <em>"Recomendações de Adubação e Calagem para o Estado do Pará"</em> (Cravo, Viégas &amp; Brasil, Embrapa Amazônia Oriental).
+        Os cálculos de necessidade de calagem (NC) e os níveis de nutrientes servem como apoio técnico preliminar. Recomendações finais de calagem, gessagem e adubação devem considerar a cultura específica, a produtividade esperada, o histórico da área e a avaliação de um <strong>Engenheiro Agrônomo</strong>.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Set default date to today on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const dateInput = document.getElementById('metaData');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+      }
+    });
+
+    // Helper: parse input number safely
+    function getNum(id) {
+      const el = document.getElementById(id);
+      if (!el || el.value === '') return null;
+      const val = parseFloat(el.value);
+      return Number.isFinite(val) ? val : null;
+    }
+
+    // Helper: create colored status badge HTML
+    function badge(label, tone) {
+      const styles = {
+        veryLow: 'bg-red-100 text-red-800 border-red-200',
+        low: 'bg-orange-100 text-orange-800 border-orange-200',
+        medium: 'bg-amber-100 text-amber-800 border-amber-200',
+        high: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        veryHigh: 'bg-teal-100 text-teal-800 border-teal-200',
+        neutral: 'bg-gray-100 text-gray-700 border-gray-200',
+      };
+      const cls = styles[tone] || styles.neutral;
+      return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${cls}">${label}</span>`;
+    }
+
+    // Helper: show brief toast message
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // Toggle Micronutrients accordion
+    function toggleMicros() {
+      const container = document.getElementById('microContainer');
+      const chevron = document.getElementById('microChevron');
+      container.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+    }
+
+    // Determine clay texture class for Phosphorus (Mehlich-1)
+    function getClayClass(clay) {
+      if (clay === null || clay >= 15 && clay <= 35) {
+        return { key: 'medio', label: 'Textura Média (15–35% argila)', ref: '11 – 20 mg/dm³ (Médio)' };
+      }
+      if (clay > 35) {
+        return { key: 'argiloso', label: 'Textura Argilosa (>35% argila)', ref: '6 – 12 mg/dm³ (Médio)' };
+      }
+      return { key: 'arenoso', label: 'Textura Arenosa (<15% argila)', ref: '16 – 30 mg/dm³ (Médio)' };
+    }
+
+    // Main Interpretation Function
+    function interpretAll(notify = false) {
+      const clay = getNum('metaArgila');
+      const clayInfo = getClayClass(clay);
+      document.getElementById('textureBadge').textContent = clayInfo.label;
+      document.getElementById('ref_p').textContent = clayInfo.ref;
+
+      let lowCount = 0;
+      let medCount = 0;
+      let highCount = 0;
+      const alerts = [];
+
+      function register(bucket) {
+        if (bucket === 'low') lowCount++;
+        else if (bucket === 'med') medCount++;
+        else if (bucket === 'high') highCount++;
+      }
+
+      // 1. pH em H2O
+      const phH2O = getNum('val_ph_h2o');
+      const resPhH2O = document.getElementById('res_ph_h2o');
+      if (phH2O === null) {
+        resPhH2O.innerHTML = '<span class="text-xs text-gray-400">Aguardando...</span>';
+      } else if (phH2O < 5.0) {
+        resPhH2O.innerHTML = badge('Muito Baixo (Acidez m. alta)', 'veryLow');
+        register('low');
+        alerts.push('Acidez muito elevada (pH H₂O < 5,0): risco de toxidez por alumínio e baixa disponibilidade de nutrientes.');
+      } else if (phH2O <= 5.4) {
+        resPhH2O.innerHTML = badge('Baixo (Acidez alta)', 'low');
+        register('low');
+        alerts.push('Acidez alta (pH H₂O entre 5,0 e 5,4): avalie a necessidade de calagem.');
+      } else if (phH2O <= 6.0) {
+        resPhH2O.innerHTML = badge('Médio / Bom', 'high');
+        register('high');
+      } else {
+        resPhH2O.innerHTML = badge('Alto (Adequado/Alcalino)', 'veryHigh');
+        register('high');
+      }
+
+      // 2. pH em CaCl2 (referência opcional)
+      const phCaCl2 = getNum('val_ph_cacl2');
+      const resPhCaCl2 = document.getElementById('res_ph_cacl2');
+      if (phCaCl2 === null) {
+        resPhCaCl2.innerHTML = '<span class="text-xs text-gray-400">Referência</span>';
+      } else if (phCaCl2 < 4.5) {
+        resPhCaCl2.innerHTML = badge('Muito Baixo', 'veryLow');
+      } else if (phCaCl2 <= 4.9) {
+        resPhCaCl2.innerHTML = badge('Baixo', 'low');
+      } else if (phCaCl2 <= 5.5) {
+        resPhCaCl2.innerHTML = badge('Médio / Ideal', 'high');
+      } else {
+        resPhCaCl2.innerHTML = badge('Alto', 'veryHigh');
+      }
+
+      // 3. Matéria Orgânica (M.O.)
+      const moUnit = document.getElementById('unit_mo').value;
+      const moRaw = getNum('val_mo');
+      document.getElementById('ref_mo').textContent = moUnit === '%' ? '1,5 – 3,0 % (Médio)' : '15 – 30 g/kg (Médio)';
+      const resMo = document.getElementById('res_mo');
+      if (moRaw === null) {
+        resMo.innerHTML = '<span class="text-xs text-gray-400">Aguardando...</span>';
+      } else {
+        const moGkg = moUnit === '%' ? moRaw * 10 : moRaw;
+        if (moGkg < 15) {
+          resMo.innerHTML = badge('Baixo', 'low');
+          register('low');
+        } else if (moGkg <= 30) {
+          resMo.innerHTML = badge('Médio', 'medium');
+          register('med');
+        } else if (moGkg <= 45) {
+          resMo.innerHTML = badge('Alto', 'high');
+          register('high');
+        } else {
+          resMo.innerHTML = badge('Muito Alto', 'veryHigh');
+          register('high');
+        }
+      }
+
+      // 4. Fósforo (P - Mehlich-1) conforme textura
+      const p = getNum('val_p');
+      const resP = document.getElementById('res_p');
+      if (p === null) {
+        resP.innerHTML = '<span class="text-xs text-gray-400">Aguardando...</span>';
+      } else {
+        let pLimits;
+        if (clayInfo.key === 'argiloso') pLimits = [3, 5, 12, 20];
+        else if (clayInfo.key === 'arenoso') pLimits = [7, 15, 30, 45];
+        else pLimits = [5, 10, 20, 30]; // médio
+
+        if (p <= pLimits[0]) { resP.innerHTML = badge('Muito Baixo', 'veryLow'); register('low'); }
+        else if (p <= pLimits[1]) { resP.innerHTML = badge('Baixo', 'low'); register('low'); }
+        else if (p <= pLimits[2]) { resP.innerHTML = badge('Médio', 'medium'); register('med'); }
+        else if (p <= pLimits[3]) { resP.innerHTML = badge('Alto', 'high'); register('high'); }
+        else { resP.innerHTML = badge('Muito Alto', 'veryHigh'); register('high'); }
+      }
+
+      // 5. Potássio (K - mg/dm³)
+      const k = getNum('val_k');
+      const resK = document.getElementById('res_k');
+      if (k === null) {
+        resK.innerHTML = '<span class="text-xs text-gray-400">Aguardando...</span>';
+      } else if (k < 20) { resK.innerHTML = badge('Muito Baixo', 'veryLow'); register('low'); }
+      else if (k < 40) { resK.innerHTML = badge('Baixo', 'low'); register('low'); }
+      else if (k <= 60) { resK.innerHTML = badge('Médio', 'medium'); register('med'); }
+      else if (k <= 120) { resK.innerHTML = badge('Alto', 'high'); register('high'); }
+      else { resK.innerHTML = badge('Muito Alto', 'veryHigh'); register('high'); }
+
+      // 6. Cálcio (Ca - cmolc/dm³)
+      const ca = getNum('val_ca');
+      const resCa = document.getElementById('res_ca');
+      if (ca === null) {
+        resCa.innerHTML = '<span class="text-xs text-gray-400">Aguardando...</span>';
+      } else if (ca < 0.5) { resCa.innerHTML = badge('Muito Baixo', 'veryLow'); register('low'); }
+      else if (ca < 1.5) { resCa.innerHTML = badge('Baixo', 'low'); register('low'); }
+      else if (ca <= 3.0) { resCa.innerHTML = badge('Médio', 'medium'); register('med'); }
+      else { resCa.innerHTML = badge('Alto / Ideal', 'high'); register('high'); }
+
+      // 7. Magnésio (Mg - cmolc/dm³)
+      const mg = getNum('val_mg');
+      const resMg = document.getElementById('res_mg');
+      if (mg === null) {
+        resMg.innerHTML = '<span class="text-xs text-gray-400">Aguardando...</span>';
+      } else if (mg < 0.2) { resMg.innerHTML = badge('Muito Baixo', 'veryLow'); register('low'); }
+      else if (mg < 0.5) { resMg.innerHTML = badge('Baixo', 'low'); register('low'); }
+      else if (mg <= 1.0) { resMg.innerHTML = badge('Médio', 'medium'); register('med'); }
+      else { resMg.innerHTML = badge('Alto / Ideal', 'high'); register('high'); }
+
+      // 8. Alumínio (Al³⁺ - cmolc/dm³)
+      const al = getNum('val_al');
+      const resAl = document.getElementById('res_al');
+      if (al === null) {
+        resAl.innerHTML = '<span class="text-xs text-gray-400">Aguardando...</span>';
+      } else if (al <= 0.3) { resAl.innerHTML = badge('Baixo (Ideal)', 'high'); register('high'); }
+      else if (al <= 1.0) { resAl.innerHTML = badge('Médio', 'medium'); register('med'); }
+      else {
+        resAl.innerHTML = badge('Alto (Tóxico)', 'veryLow');
+        register('low');
+        alerts.push('Teor de Alumínio trocável (Al³⁺) elevado (> 1,0 cmolc/dm³), podendo restringir o crescimento radicular.');
+      }
+
+      // 9. Acidez Potencial (H + Al)
+      const hal = getNum('val_hal');
+      const resHal = document.getElementById('res_hal');
+      if (hal === null) {
+        resHal.innerHTML = '<span class="text-xs text-gray-400">Aguardando...</span>';
+      } else if (hal < 2.5) { resHal.innerHTML = badge('Baixa (Ideal)', 'high'); register('high'); }
+      else if (hal <= 5.0) { resHal.innerHTML = badge('Média', 'medium'); register('med'); }
+      else { resHal.innerHTML = badge('Alta', 'low'); register('low'); }
+
+      // 10. Enxofre (S - mg/dm³)
+      const s = getNum('val_s');
+      const resS = document.getElementById('res_s');
+      if (s === null) {
+        resS.innerHTML = '<span class="text-xs text-gray-400">Aguardando...</span>';
+      } else if (s < 5) { resS.innerHTML = badge('Baixo', 'low'); register('low'); }
+      else if (s <= 10) { resS.innerHTML = badge('Médio', 'medium'); register('med'); }
+      else { resS.innerHTML = badge('Alto', 'high'); register('high'); }
+
+      // Micronutrients (interpretations without distorting macro counts if blank)
+      const micros = [
+        { id: 'b', limits: [0.2, 0.6] },
+        { id: 'cu', limits: [0.2, 0.8] },
+        { id: 'fe', limits: [12, 30] },
+        { id: 'mn', limits: [1.2, 5.0] },
+        { id: 'zn', limits: [0.5, 1.2] },
+      ];
+      micros.forEach(m => {
+        const val = getNum(`val_${m.id}`);
+        const el = document.getElementById(`res_${m.id}`);
+        if (val === null) {
+          el.innerHTML = '<span class="text-xs text-gray-400">Aguardando...</span>';
+        } else if (val <= m.limits[0]) {
+          el.innerHTML = badge('Baixo', 'low');
+          register('low');
+        } else if (val <= m.limits[1]) {
+          el.innerHTML = badge('Médio', 'medium');
+          register('med');
+        } else {
+          el.innerHTML = badge('Alto', 'high');
+          register('high');
+        }
+      });
+
+      // Derived Indices Calculations
+      const kCmol = k !== null ? k / 391 : 0;
+      const hasSB = ca !== null || mg !== null || k !== null;
+      const sb = hasSB ? (ca || 0) + (mg || 0) + kCmol : null;
+      const t = sb !== null && al !== null ? sb + al : (sb !== null ? sb : null);
+      const T = sb !== null && hal !== null ? sb + hal : null;
+      const v = sb !== null && T !== null && T > 0 ? (sb / T) * 100 : null;
+      const mPct = al !== null && t !== null && t > 0 ? (al / t) * 100 : null;
+
+      document.getElementById('idx_sb').textContent = sb !== null ? sb.toFixed(2) : '—';
+      document.getElementById('idx_t').textContent = t !== null ? t.toFixed(2) : '—';
+      document.getElementById('idx_T').textContent = T !== null ? T.toFixed(2) : '—';
+      document.getElementById('idx_v').textContent = v !== null ? `${v.toFixed(1)}%` : '—';
+      document.getElementById('idx_m').textContent = mPct !== null ? `${mPct.toFixed(1)}%` : '—';
+
+      const badgeV = document.getElementById('badge_v');
+      if (v === null) badgeV.innerHTML = '';
+      else if (v < 35) {
+        badgeV.innerHTML = badge('Muito Baixa', 'veryLow');
+        alerts.push(`Saturação por bases muito baixa (V% = ${v.toFixed(1)}%). Solo tipicamente ácido que requer correção.`);
+      } else if (v < 50) {
+        badgeV.innerHTML = badge('Baixa', 'low');
+        alerts.push(`Saturação por bases baixa (V% = ${v.toFixed(1)}%). Considere calagem para elevar a saturação.`);
+      } else if (v <= 70) {
+        badgeV.innerHTML = badge('Média / Boa', 'high');
+      } else {
+        badgeV.innerHTML = badge('Alta', 'veryHigh');
+      }
+
+      const badgeM = document.getElementById('badge_m');
+      if (mPct === null) badgeM.innerHTML = '';
+      else if (mPct <= 15) badgeM.innerHTML = badge('Baixa / Ideal', 'high');
+      else if (mPct <= 30) badgeM.innerHTML = badge('Média', 'medium');
+      else badgeM.innerHTML = badge('Alta (Atenção)', 'veryLow');
+
+      // Cation Ratios
+      document.getElementById('rel_camg').textContent = ca !== null && mg > 0 ? (ca / mg).toFixed(1) : '—';
+      document.getElementById('rel_cak').textContent = ca !== null && kCmol > 0 ? (ca / kCmol).toFixed(1) : '—';
+      document.getElementById('rel_mgk').textContent = mg !== null && kCmol > 0 ? (mg / kCmol).toFixed(1) : '—';
+
+      // Liming Calculator (NC = (V2 - V1) * T / PRNT)
+      const v2 = getNum('calc_v2') ?? 60;
+      const prnt = getNum('calc_prnt') ?? 85;
+      const ncResultEl = document.getElementById('calc_nc_result');
+      const ncNoteEl = document.getElementById('calc_nc_note');
+
+      if (v !== null && T !== null && prnt > 0) {
+        const nc = ((v2 - v) * T) / prnt;
+        if (nc > 0) {
+          ncResultEl.textContent = `${nc.toFixed(2)} t/ha`;
+          ncNoteEl.textContent = `Para elevar V% de ${v.toFixed(1)}% para ${v2}% com PRNT de ${prnt}%.`;
+        } else {
+          ncResultEl.textContent = '0,00 t/ha';
+          ncNoteEl.textContent = `A saturação atual (${v.toFixed(1)}%) já atinge ou supera V2 (${v2}%).`;
+        }
+      } else {
+        ncResultEl.textContent = '—';
+        ncNoteEl.textContent = 'Preencha Ca, Mg, K e H+Al para calcular.';
+      }
+
+      // Visual Summary Update
+      const total = lowCount + medCount + highCount;
+      document.getElementById('countLow').textContent = lowCount;
+      document.getElementById('countMed').textContent = medCount;
+      document.getElementById('countHigh').textContent = highCount;
+
+      document.getElementById('barLow').style.width = total ? `${(lowCount / total) * 100}%` : '0%';
+      document.getElementById('barMed').style.width = total ? `${(medCount / total) * 100}%` : '0%';
+      document.getElementById('barHigh').style.width = total ? `${(highCount / total) * 100}%` : '0%';
+
+      // Alert Box
+      const alertBox = document.getElementById('alertBox');
+      if (total === 0) {
+        alertBox.classList.add('hidden');
+      } else if (alerts.length > 0) {
+        alertBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+        alertBox.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
+        alertBox.innerHTML = `<strong class="block mb-1">⚠️ Atenção ao Diagnóstico:</strong><ul class="list-disc pl-4 space-y-1">${alerts.map(a => `<li>${a}</li>`).join('')}</ul>`;
+      } else {
+        alertBox.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-red-900');
+        alertBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+        alertBox.innerHTML = `<strong>✅ Bom equilíbrio químico:</strong> Sem alertas críticos de acidez ou saturação por bases para os valores informados.`;
+      }
+
+      if (notify) showToast('Análise interpretada com sucesso!');
+    }
+
+    // Load Sample Data (Typical Latossolo Amarelo from Pará)
+    function loadSampleData() {
+      document.getElementById('metaProdutor').value = 'Carlos Eduardo Mendes';
+      document.getElementById('metaPropriedade').value = 'Fazenda Santa Helena – Tomé-Açu/PA';
+      document.getElementById('metaProfundidade').value = '0–20 cm';
+      document.getElementById('metaArgila').value = '32';
+
+      document.getElementById('val_ph_h2o').value = '5.1';
+      document.getElementById('val_ph_cacl2').value = '4.5';
+      document.getElementById('unit_mo').value = 'g/kg';
+      document.getElementById('val_mo').value = '18.5';
+      document.getElementById('val_p').value = '6.2';
+      document.getElementById('val_k').value = '38';
+      document.getElementById('val_ca').value = '1.20';
+      document.getElementById('val_mg').value = '0.45';
+      document.getElementById('val_al').value = '0.80';
+      document.getElementById('val_hal').value = '4.60';
+      document.getElementById('val_s').value = '6.5';
+
+      // Micronutrients sample
+      document.getElementById('val_b').value = '0.28';
+      document.getElementById('val_cu').value = '0.45';
+      document.getElementById('val_fe').value = '24.0';
+      document.getElementById('val_mn').value = '2.8';
+      document.getElementById('val_zn').value = '0.75';
+
+      // Open micronutrient panel to show filled values
+      document.getElementById('microContainer').classList.remove('hidden');
+      document.getElementById('microChevron').classList.add('rotate-180');
+
+      interpretAll(false);
+      showToast('Exemplo de solo do Pará carregado!');
+    }
+
+    // Clear all inputs
+    function clearAllData() {
+      const ids = [
+        'val_ph_h2o', 'val_ph_cacl2', 'val_mo', 'val_p', 'val_k',
+        'val_ca', 'val_mg', 'val_al', 'val_hal', 'val_s',
+        'val_b', 'val_cu', 'val_fe', 'val_mn', 'val_zn'
+      ];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      interpretAll(false);
+      showToast('Tabela limpa!');
+    }
+  </script>
+</body>
+</html>
+```
